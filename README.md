@@ -1,16 +1,77 @@
-#транспортный справочник
-Проект был создан во время обучения и сейчас находится в доработка. Планируется создание GUI на QT.
-Сам проект представляет из себя обработчки кратчайших маршрутов по заготовленной базе. В итоге получаем в виде JSON файла кратчайший путь и карту передвижения.
+<p align="center"><sub><b>Русский</b> · <a href="README.en.md">English</a></sub></p>
 
+# Transport Catalogue
 
-для установки:
-* создайте папку build и из нее выполните команды:
-1. mkdir build
-2. cd build 
-3. cmake <путь к проекту> -DCMAKE_PREFIX_PATH=<путь к Protobuf>
-4. cmake --build .
+[![CI](https://github.com/Shikaree68/cpp-transport-catalogue/actions/workflows/ci.yml/badge.svg)](https://github.com/Shikaree68/cpp-transport-catalogue/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-* для проверки есть заготовки примеров в папку examples.
-1. Запуская из командной строки добавляем один из аргументов - первый раз make_base - программа будет ожидать для принятия данные базы, они находятся в файлах с пометкой make_base.
-2. Второй раз process_requests и передаем данные из файла с аналогичным названием. 
-3. Если все правильно, то программа выведет данные в формате JSON - один из пунктов будет Map в формате svg - его можно скопировать, убрать все обратные слешы в редакторе и создать отдельный фалй в формате SVG (.svg). При открытии его будет отображена карта маршрутов. 
+Маршрутизатор по транспортной базе на **C++17**: остановки, автобусные
+маршруты, расстояния между остановками и поиск кратчайшего маршрута.
+Поддерживает **JSON**, **Protobuf**-сериализацию и построение **SVG**-карты.
+
+## Возможности
+
+- Хранение остановок с координатами и автобусных маршрутов.
+- Расчёт длины маршрута, количества остановок и уникальных остановок.
+- Поиск кратчайшего маршрута с учётом времени ожидания и скорости автобуса.
+- Сериализация базы в Protobuf и загрузка её обратно.
+- Отрисовка карты маршрутов в SVG.
+- Обработка запросов статистики и построение ответа в JSON.
+
+## Сборка
+
+Нужны CMake 3.20+, компилятор с поддержкой C++17, Protobuf и `protoc`.
+
+```bash
+sudo apt install build-essential cmake libprotobuf-dev protobuf-compiler
+
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+```
+
+`.proto`-файлы компилируются автоматически на этапе сборки.
+
+## Запуск
+
+Программа работает в двух режимах и читает JSON из стандартного ввода.
+
+### 1. Построение базы
+
+```bash
+./build/transport_catalogue make_base \
+    < transport-catalogue/examples/s14_3_opentest_1_make_base.json
+```
+
+На вход подаются `base_requests`, `render_settings`, `routing_settings` и
+`serialization_settings.file`. База сохраняется в файл, указанный в
+`serialization_settings`.
+
+### 2. Обработка запросов
+
+```bash
+./build/transport_catalogue process_requests \
+    < transport-catalogue/examples/s14_3_opentest_1_process_requests.json \
+    > answer.json
+```
+
+Загружается ранее сохранённая база, выполняются `stat_requests`, результат
+выводится в JSON.
+
+## Структура
+
+```text
+transport-catalogue/
+  main.cpp                — режимы make_base / process_requests
+  json_reader.*           — чтение входного JSON и обработка запросов
+  transport_catalogue.*   — остановки, маршруты, расстояния
+  transport_router.*      — построение кратчайших маршрутов
+  map_renderer.*          — SVG-карта
+  serialization.*         — Protobuf-сериализация
+  graph.h, router.h       — граф и алгоритм поиска пути
+  *.proto                 — схема сериализации
+  examples/               — примеры входных данных и ответов
+```
+
+## Лицензия
+
+MIT. Подробности — в файле [LICENSE](LICENSE).
