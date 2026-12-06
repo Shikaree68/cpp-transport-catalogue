@@ -18,9 +18,11 @@ import subprocess
 import sys
 import tempfile
 
-# Absolute tolerance for time values (minutes). The reference answers differ
-# from a GCC build by at most ~0.0001, which is pure rounding noise.
-NUMBER_TOLERANCE = 1e-3
+# The reference answers keep only 6 significant digits, so large numbers are
+# rounded (e.g. 5190819 becomes 5190820). Compare with a tolerance of half the
+# last significant digit; for small values use an absolute time tolerance.
+ABSOLUTE_TOLERANCE = 1e-3
+RELATIVE_TOLERANCE = 5e-6
 
 
 def find_difference(actual, expected, path: str = "$"):
@@ -35,7 +37,7 @@ def find_difference(actual, expected, path: str = "$"):
             if actual != expected:
                 return f"{path}: {actual} != {expected}"
             return None
-        limit = NUMBER_TOLERANCE + 1e-9 * max(abs(actual), abs(expected))
+        limit = ABSOLUTE_TOLERANCE + RELATIVE_TOLERANCE * max(abs(actual), abs(expected))
         if abs(actual - expected) > limit:
             return f"{path}: {actual} != {expected}"
         return None
