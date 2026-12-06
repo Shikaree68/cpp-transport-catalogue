@@ -57,6 +57,18 @@ The input contains `base_requests`, `render_settings`, `routing_settings` and
 The previously saved database is loaded, `stat_requests` are executed and the
 result is written as JSON.
 
+## Examples and answer checks
+
+`transport-catalogue/examples/` contains ready-made request files and expected
+answers (`*_answer.json`). The script runs every example and compares the JSON
+semantically, so key order and formatting do not matter:
+
+```bash
+python3 tests/run_examples.py build/transport_catalogue transport-catalogue/examples
+```
+
+The check runs in CI after the build.
+
 ## Project layout
 
 ```text

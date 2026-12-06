@@ -57,6 +57,18 @@ cmake --build build -j
 Загружается ранее сохранённая база, выполняются `stat_requests`, результат
 выводится в JSON.
 
+## Примеры и проверка ответов
+
+В каталоге `transport-catalogue/examples/` лежат готовые пары запросов и
+эталонные ответы (`*_answer.json`). Скрипт прогоняет все примеры и сравнивает
+JSON семантически, поэтому порядок ключей и форматирование не важны:
+
+```bash
+python3 tests/run_examples.py build/transport_catalogue transport-catalogue/examples
+```
+
+Проверка выполняется в CI после сборки.
+
 ## Структура
 
 ```text

@@ -23,3 +23,6 @@ jobs:
 
       - name: Build
         run: cmake --build build -j"$(nproc)"
+
+      - name: Run examples
+        run: python3 tests/run_examples.py build/transport_catalogue transport-catalogue/examples
