@@ -37,3 +37,8 @@
 /transport-catalogue/TC_final.vcxproj.filters
 *.txt
 /transport-catalogue/build
+
+# Python
+__pycache__/
+*.pyc
+
