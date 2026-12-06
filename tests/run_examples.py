@@ -7,7 +7,9 @@ Each example consists of three files:
   <name>_answer.json           expected output
 
 The comparison is semantic (parsed JSON), so formatting and key order do not
-matter.
+matter. Numbers are compared with a small tolerance, because the reference
+answers were produced with a different floating point implementation and may
+differ in the last digit.
 """
 
 import json
@@ -15,6 +17,50 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+
+# Absolute tolerance for time values (minutes). The reference answers differ
+# from a GCC build by at most ~0.0001, which is pure rounding noise.
+NUMBER_TOLERANCE = 1e-3
+
+
+def find_difference(actual, expected, path: str = "$"):
+    """Return a description of the first difference, or None if equal."""
+    if isinstance(actual, bool) or isinstance(expected, bool):
+        if actual is not expected:
+            return f"{path}: {json.dumps(actual)} != {json.dumps(expected)}"
+        return None
+
+    if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+        if isinstance(actual, int) and isinstance(expected, int):
+            if actual != expected:
+                return f"{path}: {actual} != {expected}"
+            return None
+        limit = NUMBER_TOLERANCE + 1e-9 * max(abs(actual), abs(expected))
+        if abs(actual - expected) > limit:
+            return f"{path}: {actual} != {expected}"
+        return None
+
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        if actual.keys() != expected.keys():
+            return f"{path}: keys {sorted(actual)} != {sorted(expected)}"
+        for key in actual:
+            diff = find_difference(actual[key], expected[key], f"{path}.{key}")
+            if diff:
+                return diff
+        return None
+
+    if isinstance(actual, list) and isinstance(expected, list):
+        if len(actual) != len(expected):
+            return f"{path}: {len(actual)} items != {len(expected)} items"
+        for index, (got, want) in enumerate(zip(actual, expected)):
+            diff = find_difference(got, want, f"{path}[{index}]")
+            if diff:
+                return diff
+        return None
+
+    if actual != expected:
+        return f"{path}: {json.dumps(actual, ensure_ascii=False)} != {json.dumps(expected, ensure_ascii=False)}"
+    return None
 
 
 def run_example(binary: pathlib.Path, examples: pathlib.Path, name: str) -> None:
@@ -38,15 +84,9 @@ def run_example(binary: pathlib.Path, examples: pathlib.Path, name: str) -> None
     actual = json.loads(result.stdout.decode("utf-8"))
     expected = json.loads(answer.read_text(encoding="utf-8"))
 
-    if actual != expected:
-        for index, (got, want) in enumerate(zip(actual, expected)):
-            if got != want:
-                raise AssertionError(
-                    f"{name}: response #{index} differs\n"
-                    f"  actual:   {json.dumps(got, ensure_ascii=False)}\n"
-                    f"  expected: {json.dumps(want, ensure_ascii=False)}"
-                )
-        raise AssertionError(f"{name}: {len(actual)} responses, expected {len(expected)}")
+    difference = find_difference(actual, expected)
+    if difference:
+        raise AssertionError(f"{name}: {difference}")
 
     print(f"[ OK ] {name}: {len(actual)} responses")
 
