@@ -57,6 +57,37 @@ cmake --build build -j
 Загружается ранее сохранённая база, выполняются `stat_requests`, результат
 выводится в JSON.
 
+## Демо
+
+В `transport-catalogue/examples/demo/` лежит компактный сценарий: четыре
+остановки и три маршрута. Скрипт `tests/demo.py` строит базу, выполняет
+запросы и печатает читаемый ответ:
+
+```bash
+python3 tests/demo.py build/transport_catalogue transport-catalogue/examples
+```
+
+Фрагмент вывода:
+
+```text
+Transport catalogue demo: demo/demo
+Requests: 7
+
+[1] Stop Вокзал
+    buses: Кольцо, Студенческий, Экспресс
+[2] Bus Экспресс
+    stops: 3, unique: 2
+    route_length: 84000 m, curvature: 0.964984
+[4] Route Аэропорт -> Университет
+    total_time: 92.4998 min
+    wait at Аэропорт: 5 min
+    bus Экспресс: 62.9999 min, 1 span(s)
+    wait at Вокзал: 5 min
+    bus Студенческий: 19.5 min, 2 span(s)
+[7] Map
+    SVG map: 3604 bytes, starts with '<?xml version="1.0" encoding="UTF-8" ?'
+```
+
 ## Примеры и проверка ответов
 
 В каталоге `transport-catalogue/examples/` лежат готовые пары запросов и

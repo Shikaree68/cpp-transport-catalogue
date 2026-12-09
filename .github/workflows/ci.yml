@@ -26,3 +26,6 @@ jobs:
 
       - name: Run examples
         run: python3 tests/run_examples.py build/transport_catalogue transport-catalogue/examples
+
+      - name: Run demo
+        run: python3 tests/demo.py build/transport_catalogue transport-catalogue/examples

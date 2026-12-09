@@ -57,6 +57,36 @@ The input contains `base_requests`, `render_settings`, `routing_settings` and
 The previously saved database is loaded, `stat_requests` are executed and the
 result is written as JSON.
 
+## Demo
+
+`transport-catalogue/examples/demo/` contains a compact scenario with four
+stops and three routes. `tests/demo.py` builds the database, runs the requests
+and prints a readable transcript:
+
+```bash
+python3 tests/demo.py build/transport_catalogue transport-catalogue/examples
+```
+
+```text
+Transport catalogue demo: demo/demo
+Requests: 7
+
+[1] Stop Вокзал
+    buses: Кольцо, Студенческий, Экспресс
+[2] Bus Экспресс
+    stops: 3, unique: 2
+    route_length: 84000 m, curvature: 0.964984
+[4] Route Аэропорт -> Университет
+    total_time: 92.4998 min
+    wait at Аэропорт: 5 min
+    bus Экспресс: 62.9999 min, 1 span(s)
+    wait at Вокзал: 5 min
+    bus Студенческий: 19.5 min, 2 span(s)
+```
+
+The demo data uses Russian stop names; the script itself only prints the
+values it receives from the program.
+
 ## Examples and answer checks
 
 `transport-catalogue/examples/` contains ready-made request files and expected

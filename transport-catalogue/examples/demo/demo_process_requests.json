@@ -1,0 +1,44 @@
+{
+  "serialization_settings": {
+    "file": "demo_catalogue.db"
+  },
+  "stat_requests": [
+    {
+      "id": 1,
+      "type": "Stop",
+      "name": "Вокзал"
+    },
+    {
+      "id": 2,
+      "type": "Bus",
+      "name": "Экспресс"
+    },
+    {
+      "id": 3,
+      "type": "Bus",
+      "name": "Студенческий"
+    },
+    {
+      "id": 4,
+      "type": "Route",
+      "from": "Аэропорт",
+      "to": "Университет"
+    },
+    {
+      "id": 5,
+      "type": "Route",
+      "from": "Парк",
+      "to": "Парк"
+    },
+    {
+      "id": 6,
+      "type": "Route",
+      "from": "Аэропорт",
+      "to": "Парк"
+    },
+    {
+      "id": 7,
+      "type": "Map"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "serialization_settings": {
+    "file": "demo_catalogue.db"
+  },
+  "routing_settings": {
+    "bus_wait_time": 5,
+    "bus_velocity": 40
+  },
+  "render_settings": {
+    "width": 1200,
+    "height": 800,
+    "padding": 60,
+    "stop_radius": 8,
+    "line_width": 6,
+    "stop_label_font_size": 18,
+    "stop_label_offset": [6, -6],
+    "underlayer_color": [255, 255, 255, 0.85],
+    "underlayer_width": 3,
+    "color_palette": ["green", "red", "blue"],
+    "bus_label_font_size": 18,
+    "bus_label_offset": [6, -28]
+  },
+  "base_requests": [
+    {
+      "type": "Stop",
+      "name": "Аэропорт",
+      "latitude": 55.4103,
+      "longitude": 37.9022,
+      "road_distances": {
+        "Вокзал": 42000
+      }
+    },
+    {
+      "type": "Stop",
+      "name": "Вокзал",
+      "latitude": 55.7761,
+      "longitude": 37.6557,
+      "road_distances": {
+        "Аэропорт": 42000,
+        "Университет": 12000,
+        "Парк": 8000
+      }
+    },
+    {
+      "type": "Stop",
+      "name": "Университет",
+      "latitude": 55.7033,
+      "longitude": 37.5306,
+      "road_distances": {
+        "Парк": 5000
+      }
+    },
+    {
+      "type": "Stop",
+      "name": "Парк",
+      "latitude": 55.7300,
+      "longitude": 37.6000,
+      "road_distances": {
+        "Вокзал": 8000
+      }
+    },
+    {
+      "type": "Bus",
+      "name": "Экспресс",
+      "stops": ["Аэропорт", "Вокзал", "Аэропорт"],
+      "is_roundtrip": true
+    },
+    {
+      "type": "Bus",
+      "name": "Студенческий",
+      "stops": ["Университет", "Парк", "Вокзал"],
+      "is_roundtrip": false
+    },
+    {
+      "type": "Bus",
+      "name": "Кольцо",
+      "stops": ["Вокзал", "Парк", "Университет", "Вокзал"],
+      "is_roundtrip": true
+    }
+  ]
+}
