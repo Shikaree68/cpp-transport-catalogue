@@ -31,6 +31,9 @@ cmake --build build -j
 
 The `.proto` files are compiled automatically during the build.
 
+By default only the console backend is built. The Qt 6 GUI is an optional
+target described below.
+
 ## Usage
 
 The program has two modes and reads JSON from standard input.
@@ -56,6 +59,35 @@ The input contains `base_requests`, `render_settings`, `routing_settings` and
 
 The previously saved database is loaded, `stat_requests` are executed and the
 result is written as JSON.
+
+## GUI (optional)
+
+The console backend is self-contained, but the repository also ships an
+optional Qt 6 Widgets wrapper: load JSON, switch between `make_base` and
+`process_requests`, preview the SVG map and save the result. The GUI runs
+`transport_catalogue` through `QProcess` and writes JSON to stdin, so the
+answers match the console version.
+
+Build tested on Windows in MSYS2 MINGW64 (Qt 6.7, MinGW-w64, Ninja):
+
+```bash
+pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake \
+  mingw-w64-x86_64-ninja mingw-w64-x86_64-qt6-base \
+  mingw-w64-x86_64-qt6-svg mingw-w64-x86_64-protobuf
+
+./scripts/build_gui_msys2.sh
+./build/bin/transport_catalogue_gui.exe
+```
+
+With `-DBUILD_GUI=ON` both the backend and the GUI go to `build/bin`.
+`./scripts/deploy_gui_msys2.sh` copies the Qt/MinGW/Protobuf DLLs into `dist/`
+so the GUI runs outside MSYS2. You can also open the project in Qt Creator
+with a MinGW/Qt 6 kit; Visual Studio is not required. If the backend lives
+elsewhere, point `TRANSPORT_CATALOGUE_BACKEND` at it.
+
+| Route map | JSON answer |
+| --- | --- |
+| ![Map](docs/screenshots/gui-map.png) | ![Answer](docs/screenshots/gui-json.png) |
 
 ## Demo
 
@@ -112,6 +144,10 @@ transport-catalogue/
   graph.h, router.h       — graph and pathfinding
   *.proto                 — serialization schema
   examples/               — sample inputs and answers
+
+gui/                      — optional Qt 6 GUI
+scripts/                  — MSYS2 build and packaging helpers
+docs/screenshots/         — GUI screenshots
 ```
 
 ## License

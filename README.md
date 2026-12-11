@@ -31,6 +31,9 @@ cmake --build build -j
 
 `.proto`-файлы компилируются автоматически на этапе сборки.
 
+По умолчанию собирается только консольный backend. GUI на Qt 6 — необязательная
+опция, её сборка описана ниже.
+
 ## Запуск
 
 Программа работает в двух режимах и читает JSON из стандартного ввода.
@@ -56,6 +59,35 @@ cmake --build build -j
 
 Загружается ранее сохранённая база, выполняются `stat_requests`, результат
 выводится в JSON.
+
+## GUI (по желанию)
+
+Консольный backend самодостаточен, но в репозитории есть необязательная
+обёртка на Qt 6 Widgets: загрузка JSON, режимы `make_base` и
+`process_requests`, предпросмотр SVG-карты и сохранение результата. GUI
+запускает `transport_catalogue` через `QProcess` и передаёт JSON в stdin,
+поэтому ответы совпадают с консольной версией.
+
+Сборка проверена на Windows в MSYS2 MINGW64 (Qt 6.7, MinGW-w64, Ninja):
+
+```bash
+pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake \
+  mingw-w64-x86_64-ninja mingw-w64-x86_64-qt6-base \
+  mingw-w64-x86_64-qt6-svg mingw-w64-x86_64-protobuf
+
+./scripts/build_gui_msys2.sh
+./build/bin/transport_catalogue_gui.exe
+```
+
+С `-DBUILD_GUI=ON` backend и GUI собираются в `build/bin`. Скрипт
+`./scripts/deploy_gui_msys2.sh` добавляет к ним DLL Qt/MinGW/Protobuf в
+`dist/`, чтобы GUI запускался вне MSYS2. Можно открыть проект и в Qt Creator,
+выбрав kit MinGW/Qt 6; Visual Studio не требуется. Если backend лежит в
+другом каталоге, укажите путь к нему в `TRANSPORT_CATALOGUE_BACKEND`.
+
+| Карта маршрутов | Ответ в JSON |
+| --- | --- |
+| ![Карта](docs/screenshots/gui-map.png) | ![Ответ](docs/screenshots/gui-json.png) |
 
 ## Демо
 
@@ -113,6 +145,10 @@ transport-catalogue/
   graph.h, router.h       — граф и алгоритм поиска пути
   *.proto                 — схема сериализации
   examples/               — примеры входных данных и ответов
+
+gui/                      — необязательный GUI на Qt 6
+scripts/                  — сборка и упаковка GUI в MSYS2
+docs/screenshots/         — скриншоты GUI
 ```
 
 ## Лицензия

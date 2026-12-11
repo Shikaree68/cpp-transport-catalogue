@@ -5,7 +5,27 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Protobuf REQUIRED)
+# GUI не обязателен: по умолчанию собирается только консольный backend.
+option(BUILD_GUI "Build the Qt GUI (requires Qt 6 Widgets and SvgWidgets)" OFF)
+
+# Сначала пробуем CONFIG-режим Protobuf: так CMake находит protobuf вместе
+# с зависимостями (abseil в MSYS2/MinGW). Если config-файла нет, работает
+# обычный FindProtobuf.
+set(protobuf_MODULE_COMPATIBLE ON CACHE BOOL "Enable protobuf_generate_cpp compatibility" FORCE)
+find_package(Protobuf CONFIG QUIET)
+if(Protobuf_FOUND)
+    set(PROTOBUF_LIBRARIES protobuf::libprotobuf)
+else()
+    find_package(Protobuf REQUIRED)
+    set(PROTOBUF_LIBRARIES ${Protobuf_LIBRARY})
+endif()
+find_package(Threads REQUIRED)
+
+# GUI ищет backend рядом с собой, поэтому при BUILD_GUI оба бинарника
+# складываются в build/bin. Без GUI пути остаются прежними (build/).
+if(BUILD_GUI)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+endif()
 
 set(PROTO_SOURCES
     transport-catalogue/svg.proto
@@ -37,8 +57,15 @@ target_include_directories(transport_catalogue PRIVATE
     ${Protobuf_INCLUDE_DIRS}
 )
 
-target_link_libraries(transport_catalogue PRIVATE ${Protobuf_LIBRARIES})
+target_link_libraries(transport_catalogue PRIVATE
+    ${PROTOBUF_LIBRARIES}
+    Threads::Threads
+)
 
 if(NOT MSVC)
     target_compile_options(transport_catalogue PRIVATE -Wall -Wextra -Wno-unused-parameter)
+endif()
+
+if(BUILD_GUI)
+    add_subdirectory(gui)
 endif()

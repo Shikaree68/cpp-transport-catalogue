@@ -36,7 +36,16 @@
 /.vs
 /transport-catalogue/TC_final.vcxproj.filters
 *.txt
+!**/CMakeLists.txt
 /transport-catalogue/build
+
+# CMake / Ninja build trees
+/build/
+/build-*/
+/dist/
+
+# Serialized transport catalogue databases
+*.db
 
 # Python
 __pycache__/
