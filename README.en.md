@@ -83,9 +83,10 @@ pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake \
 
 With `-DBUILD_GUI=ON` both the backend and the GUI go to `build/bin`.
 `./scripts/deploy_gui_msys2.sh` copies the Qt/MinGW/Protobuf DLLs into `dist/`
-so the GUI runs outside MSYS2. You can also open the project in Qt Creator
-with a MinGW/Qt 6 kit; Visual Studio is not required. If the backend lives
-elsewhere, point `TRANSPORT_CATALOGUE_BACKEND` at it.
+so the GUI runs outside MSYS2. Each build uploads `dist` as the
+`transport-catalogue-gui-windows` Actions artifact. You can also open the
+project in Qt Creator with a MinGW/Qt 6 kit; Visual Studio is not required. If
+the backend lives elsewhere, point `TRANSPORT_CATALOGUE_BACKEND` at it.
 
 | Route map | JSON answer |
 | --- | --- |

@@ -83,9 +83,10 @@ pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake \
 
 С `-DBUILD_GUI=ON` backend и GUI собираются в `build/bin`. Скрипт
 `./scripts/deploy_gui_msys2.sh` добавляет к ним DLL Qt/MinGW/Protobuf в
-`dist/`, чтобы GUI запускался вне MSYS2. Можно открыть проект и в Qt Creator,
-выбрав kit MinGW/Qt 6; Visual Studio не требуется. Если backend лежит в
-другом каталоге, укажите путь к нему в `TRANSPORT_CATALOGUE_BACKEND`.
+`dist/`, чтобы GUI запускался вне MSYS2. Свежая сборка `dist` публикуется
+артефактом `transport-catalogue-gui-windows` в Actions. Можно открыть проект
+и в Qt Creator, выбрав kit MinGW/Qt 6; Visual Studio не требуется. Если backend
+лежит в другом каталоге, укажите путь к нему в `TRANSPORT_CATALOGUE_BACKEND`.
 
 | Карта маршрутов | Ответ в JSON |
 | --- | --- |
