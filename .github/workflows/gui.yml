@@ -52,8 +52,8 @@ jobs:
       - name: Check backend examples
         shell: pwsh
         run: |
-          $env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
-          python tests/run_examples.py build/bin/transport_catalogue.exe transport-catalogue/examples
+          $env:PATH = "$PWD\dist;$env:PATH"
+          python tests/run_examples.py dist/transport_catalogue.exe transport-catalogue/examples
 
       - name: Smoke-test GUI
         shell: pwsh
