@@ -62,6 +62,8 @@ result is written as JSON.
 
 ## GUI (optional)
 
+[![GUI](https://github.com/Shikaree68/cpp-transport-catalogue/actions/workflows/gui.yml/badge.svg)](https://github.com/Shikaree68/cpp-transport-catalogue/actions/workflows/gui.yml)
+
 The console backend is self-contained, but the repository also ships an
 optional Qt 6 Widgets wrapper: load JSON, switch between `make_base` and
 `process_requests`, preview the SVG map and save the result. The GUI runs

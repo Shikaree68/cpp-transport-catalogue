@@ -1,0 +1,75 @@
+name: GUI (Windows)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'gui/**'
+      - 'scripts/**'
+      - 'CMakeLists.txt'
+      - 'transport-catalogue/**'
+      - '.github/workflows/gui.yml'
+  pull_request:
+    paths:
+      - 'gui/**'
+      - 'scripts/**'
+      - 'CMakeLists.txt'
+      - 'transport-catalogue/**'
+      - '.github/workflows/gui.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-qt6-base
+            mingw-w64-x86_64-qt6-svg
+            mingw-w64-x86_64-protobuf
+
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_GUI=ON
+          cmake --build build
+
+      - name: Package with Qt DLLs
+        run: ./scripts/deploy_gui_msys2.sh
+
+      - name: Check backend examples
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
+          python tests/run_examples.py build/bin/transport_catalogue.exe transport-catalogue/examples
+
+      - name: Smoke-test GUI
+        shell: pwsh
+        run: |
+          $env:PATH = "$PWD\dist;C:\Windows\System32;C:\Windows"
+          $process = Start-Process -FilePath "dist\transport_catalogue_gui.exe" -PassThru
+          Start-Sleep -Seconds 5
+          if ($process.HasExited) {
+            throw "GUI exited during startup with code $($process.ExitCode)"
+          }
+          $process.Kill()
+          "GUI started and stayed running"
+
+      - name: Upload portable GUI
+        uses: actions/upload-artifact@v4
+        with:
+          name: transport-catalogue-gui-windows
+          path: dist/
+          if-no-files-found: error

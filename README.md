@@ -62,6 +62,8 @@ cmake --build build -j
 
 ## GUI (по желанию)
 
+[![GUI](https://github.com/Shikaree68/cpp-transport-catalogue/actions/workflows/gui.yml/badge.svg)](https://github.com/Shikaree68/cpp-transport-catalogue/actions/workflows/gui.yml)
+
 Консольный backend самодостаточен, но в репозитории есть необязательная
 обёртка на Qt 6 Widgets: загрузка JSON, режимы `make_base` и
 `process_requests`, предпросмотр SVG-карты и сохранение результата. GUI
